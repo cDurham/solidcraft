@@ -130,7 +130,7 @@ const USAGE_KERNEL_CASES: &str = "  solidcraft-cli kernel-cases <case-dir>... [-
 const USAGE_FUZZ: &str =
     "  solidcraft-cli fuzz [--from N] [--count N] [--jobs J] [--timeout S] [--steps N] [--minimise] [--out DIR] [--report FILE]\n";
 /// `mcp`'s lines in the usage.
-const USAGE_MCP: &str = "  solidcraft-cli mcp [--headless] [--in design.sc|script.json] [--connect 127.0.0.1:PORT [--token T]] [--allow-path DIR]... [--allow-any-path] [--require-allow-path]\n                     [--param-check off|warn|strict] [--render-gpu] [--compact] [--structured] [--all-tools] [--step-mode] [--step-log FILE] [--conjure [--conjure-text-only]]\n                     [--http 127.0.0.1:PORT [--http-token-file FILE] [--http-info-file FILE] [--http-session-designs]]\n      (--http ADDR: serve MCP Streamable HTTP on a loopback address (127.0.0.1:PORT, 127.0.0.1:0, or [::1]:PORT;\n       non-loopback addresses are refused) so local clients share one warm session by default; requires Authorization:\n       Bearer <token> supplied via --http-token-file / SOLIDCRAFT_MCP_TOKEN, or generated from OS entropy and\n       written to --http-info-file FILE as {\"url\", \"token\", \"pid\"} (0600 on Unix; on Windows place it in a\n       user-private directory); generated tokens are never printed to stderr)\n      (--http-session-designs with --http and --headless: start each session with a blank design, up to 8.\n       Save before closing the session or leaving it idle for an hour. Cannot use --in or --connect.)\n      (--compact, SOLIDCRAFT_MCP_COMPACT=1 or the app's Preferences › AI (with --connect): compact tool output for\n       agents: inspect_design summarises sketches and takes `sketches` by name and a `bodies` filter, and tool JSON\n       is not pretty-printed; off by default)\n      (--structured: every tool result also carries its reply as data, structuredContent {result, notes?}, for\n       programs that call the tools, such as a Python client; chat clients leave it off; off by default)\n      (tools/list gives the core tools: find_commands and call_command, which reach every command, with batch, measure,\n       inspect_design, body_topology, screenshot, conjure_mode, skill_reference and pending (plus the six assistant_* tools when connected to the\n       desktop app for external clients); every other tool still answers by name. --all-tools or\n       SOLIDCRAFT_MCP_ALL_TOOLS=1 lists them all)\n      (--step-mode or SOLIDCRAFT_MCP_STEP_MODE=1: execute, call_command and batch add `delta`, what each command did\n       to the design, unless a call says delta: false; for local models, where checking every step costs time, not\n       tokens; off by default)\n      (--conjure: start in Conjure mode with automatic step deltas, isometric model\n       screenshots, invalid-solid rollback, and Conjure tools; add --conjure-text-only\n       alongside --conjure to omit automatic per-step screenshots)\n      (--step-log FILE or SOLIDCRAFT_MCP_STEP_LOG=FILE: append one JSON line per step that gets a delta, or that is\n       refused while one was asked: {tool, index?, command, params, delta or error, expect?, expectation?}; local only)\n  solidcraft-cli mcp setup [--dry-run] [--client opencode|claude-desktop|claude-code|cursor] [--live]\n      (adds a `solidcraft` server, with this program's path, to each installed AI client; --live adds `solidcraft-live` for the running app; alias: mcp install)\n";
+const USAGE_MCP: &str = "  solidcraft-cli mcp [--headless] [--in design.sc|script.json] [--connect 127.0.0.1:PORT [--token T]] [--allow-path DIR]... [--allow-any-path] [--require-allow-path]\n                     [--tab PORT --tab-token-file FILE --tab-origin ORIGIN...]\n                     [--param-check off|warn|strict] [--render-gpu] [--compact] [--structured] [--all-tools] [--step-mode] [--step-log FILE] [--conjure [--conjure-text-only]]\n                     [--http 127.0.0.1:PORT [--http-token-file FILE] [--http-info-file FILE] [--http-session-designs]]\n      (--http ADDR: serve MCP Streamable HTTP on a loopback address (127.0.0.1:PORT, 127.0.0.1:0, or [::1]:PORT;\n       non-loopback addresses are refused) so local clients share one warm session by default; requires Authorization:\n       Bearer <token> supplied via --http-token-file / SOLIDCRAFT_MCP_TOKEN, or generated from OS entropy and\n       written to --http-info-file FILE as {\"url\", \"token\", \"pid\"} (0600 on Unix; on Windows place it in a\n       user-private directory); generated tokens are never printed to stderr)\n      (--http-session-designs with --http and --headless: start each session with a blank design, up to 8.\n       Save before closing the session or leaving it idle for an hour. Cannot use --in or --connect.)\n      (--tab PORT: drive the design open in a browser tab. A page of an ORIGIN links its tab with\n       window.solidcraft.link(url, token), url leading to 127.0.0.1:PORT and token from FILE, made when missing; one tab at a time)\n      (--compact, SOLIDCRAFT_MCP_COMPACT=1 or the app's Preferences › AI (with --connect): compact tool output for\n       agents: inspect_design summarises sketches and takes `sketches` by name and a `bodies` filter, and tool JSON\n       is not pretty-printed; off by default)\n      (--structured: every tool result also carries its reply as data, structuredContent {result, notes?}, for\n       programs that call the tools, such as a Python client; chat clients leave it off; off by default)\n      (tools/list gives the core tools: find_commands and call_command, which reach every command, with batch, measure,\n       inspect_design, body_topology, screenshot, conjure_mode, skill_reference and pending (plus the six assistant_* tools when connected to the\n       desktop app for external clients); every other tool still answers by name. --all-tools or\n       SOLIDCRAFT_MCP_ALL_TOOLS=1 lists them all)\n      (--step-mode or SOLIDCRAFT_MCP_STEP_MODE=1: execute, call_command and batch add `delta`, what each command did\n       to the design, unless a call says delta: false; for local models, where checking every step costs time, not\n       tokens; off by default)\n      (--conjure: start in Conjure mode with automatic step deltas, isometric model\n       screenshots, invalid-solid rollback, and Conjure tools; add --conjure-text-only\n       alongside --conjure to omit automatic per-step screenshots)\n      (--step-log FILE or SOLIDCRAFT_MCP_STEP_LOG=FILE: append one JSON line per step that gets a delta, or that is\n       refused while one was asked: {tool, index?, command, params, delta or error, expect?, expectation?}; local only)\n  solidcraft-cli mcp setup [--dry-run] [--client opencode|claude-desktop|claude-code|cursor] [--live]\n      (adds a `solidcraft` server, with this program's path, to each installed AI client; --live adds `solidcraft-live` for the running app; alias: mcp install)\n";
 /// The plugin operations' lines in the usage. The macro holds one text for each operation, so
 /// `plugin --help` prints both and an operation's own `--help` prints its own lines alone
 /// (#19237): what the operation does, its arguments and its exit codes.
@@ -2599,6 +2599,9 @@ const MCP_VALUED_FLAGS: &[&str] = &[
     "--in",
     "--connect",
     "--token",
+    "--tab",
+    "--tab-origin",
+    "--tab-token-file",
     "--allow-path",
     "--param-check",
     "--http",
@@ -2687,6 +2690,27 @@ fn parse_mcp_http_args(args: &[String]) -> Result<Option<McpHttpArgs>, String> {
 /// from a design or script) or bridged to a running app's control port. On stdio, stdout carries
 /// only protocol messages. Files the agent's tool calls reach are confined to
 /// `solidcraft_mcp::agent_scope` unless `--allow-any-path` is given.
+/// `--tab PORT --tab-token-file FILE --tab-origin ORIGIN...`: where a SolidCraft browser tab links, the file with its token,
+/// and the pages that may link one.
+fn parse_mcp_tab_args(args: &[String]) -> Result<Option<(u16, &std::path::Path, Vec<String>)>, String> {
+    let origins: Vec<String> = flags(args, "--tab-origin").into_iter().map(String::from).collect();
+    let token_file = flag(args, "--tab-token-file");
+    let Some(port) = flag(args, "--tab") else {
+        if token_file.is_some() || !origins.is_empty() {
+            return Err("mcp: --tab-origin and --tab-token-file require --tab PORT".into());
+        }
+        return Ok(None);
+    };
+    let port = port.parse().ok().filter(|p| *p != 0).ok_or_else(|| format!("mcp: --tab wants a port, such as 7879, not `{port}`"))?;
+    if ["--connect", "--token", "--in", "--headless", "--http-session-designs"].iter().any(|other| args.iter().any(|a| a == other)) {
+        return Err("mcp: --tab drives the design in the browser tab; use it without --connect, --token, --in, --headless and --http-session-designs".into());
+    }
+    match token_file {
+        Some(file) if !origins.is_empty() => Ok(Some((port, std::path::Path::new(file), origins))),
+        _ => Err("mcp: --tab also needs --tab-token-file FILE and --tab-origin ORIGIN, such as https://cad.example".into()),
+    }
+}
+
 fn cmd_mcp(args: &[String]) -> Result<(), String> {
     if matches!(args.first().map(String::as_str), Some("setup" | "install")) {
         return cmd_mcp_setup(&args[1..]);
@@ -2703,7 +2727,8 @@ fn cmd_mcp(args: &[String]) -> Result<(), String> {
         .collect();
     known_args("mcp", &normalized_args, MCP_VALUED_FLAGS, MCP_SWITCH_FLAGS, false)?;
     let render_gpu = args.iter().any(|arg| arg == "--render-gpu");
-    if render_gpu && flag(args, "--connect").is_some() {
+    let tab = parse_mcp_tab_args(args)?;
+    if render_gpu && (tab.is_some() || flag(args, "--connect").is_some()) {
         return Err("mcp: --render-gpu installs a headless image host; a connected application owns its own device".into());
     }
     if let Some(addr) = flag(args, "--connect") {
@@ -2780,6 +2805,10 @@ fn cmd_mcp(args: &[String]) -> Result<(), String> {
         });
     }
     let backend: Box<dyn solidcraft_mcp::Backend> = match (flag(args, "--connect"), flag(args, "--in")) {
+        _ if let Some((port, token_file, origins)) = tab => {
+            let remote = solidcraft_mcp::Remote::in_tab(port, token_file, origins).map_err(|e| format!("mcp: --tab: {e}"))?;
+            Box::new(remote.with_param_check(param_check))
+        }
         (Some(_), Some(_)) => return Err("mcp: use either --connect or --in, not both".into()),
         (Some(addr), None) => {
             let Some(port) = addr.rsplit_once(':').and_then(|(_, p)| p.parse::<u16>().ok()).filter(|p| *p != 0) else {

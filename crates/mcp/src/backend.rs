@@ -2,6 +2,8 @@
 
 #[cfg(not(target_arch = "wasm32"))]
 pub(crate) mod remote;
+#[cfg(not(target_arch = "wasm32"))]
+mod tab;
 
 use serde_json::{Value, json};
 use solidcraft_engine::Session;

@@ -256,6 +256,9 @@ oxc_syntax = "=0.161.0"
 # default_fonts: the built-in Hack is the UI's symbol fallback (#2955); 0.37 no longer turns it on.
 egui = { version = "0.38", features = ["default_fonts"] }
 eframe = { version = "0.38", default-features = false, features = ["persistence"] }
+# A browser tab linked to an MCP server (MIT OR Apache-2.0): the page's end and the server's end.
+craft-web-api = { git = "https://github.com/cDurham/craft-libs", rev = "0e5baff1c360b29bff006c6ca87e133ea15589f3" }
+craft-tab-link = { git = "https://github.com/cDurham/craft-libs", rev = "0e5baff1c360b29bff006c6ca87e133ea15589f3" }
 # Instant/SystemTime that also work in the browser (std panics on wasm32-unknown-unknown).
 web-time = "1"
 egui-wgpu = "0.38"

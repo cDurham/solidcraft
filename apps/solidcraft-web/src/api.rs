@@ -1,16 +1,25 @@
-//! Promise-based access to the running app's existing control channel.
+//! Promise-based access to the running app's existing control channel, and the page's link to an
+//! MCP server (`solidcraft-cli mcp --tab`), which sends its requests down the same channel.
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::sync::mpsc::{Receiver, Sender, TryRecvError};
 use std::time::Duration;
 
+use craft_web_api::methods::Methods;
+use craft_web_api::page::{self, PageApi};
 use serde_json::{Value, json};
 use solidcraft_control::ControlRequest;
+use solidcraft_engine::doc::canvas::base64_encode;
+use solidcraft_engine::io::{MAX_DESIGN_BYTES, vfs};
 use wasm_bindgen::{JsValue, closure::Closure};
+
+use crate::disk;
 
 const MAX_PENDING: usize = 256;
 const MAX_JSON_BYTES: usize = 16 * 1024 * 1024;
+/// How long a linked server's request may take: the server says itself when one is still running.
+const LINKED_TIMEOUT_MS: u32 = 3_600_000;
 
 struct Pending {
     reply: Receiver<Value>,
@@ -22,7 +31,21 @@ struct Pending {
 pub struct Api {
     sender: Sender<ControlRequest>,
     pending: Rc<RefCell<Vec<Pending>>>,
+    /// Requests of a linked server without a reply yet.
+    linked: Rc<Cell<usize>>,
     ctx: egui::Context,
+}
+
+/// What a command wrote to `path` in the page's memory, as base64, let go of here; null when it
+/// went elsewhere (the browser's storage, a download) or there is none.
+fn take_file(params: &Value) -> Value {
+    let path = params.get("path").and_then(Value::as_str).unwrap_or_default();
+    if disk::route(path) != disk::WriteTo::Memory || path.starts_with(disk::UPLOAD_PREFIX) {
+        return Value::Null;
+    }
+    let Ok(bytes) = vfs::read(path, MAX_DESIGN_BYTES) else { return Value::Null };
+    let _ = vfs::remove(path);
+    base64_encode(&bytes).into()
 }
 
 fn params(value: &JsValue) -> Result<Value, String> {
@@ -42,7 +65,7 @@ fn error(message: &str) -> JsValue {
 
 impl Api {
     pub fn install(sender: Sender<ControlRequest>, ctx: egui::Context) -> Result<Self, JsValue> {
-        let api = Self { sender, pending: Rc::default(), ctx };
+        let api = Self { sender, pending: Rc::default(), linked: Rc::default(), ctx };
         let object = js_sys::Object::new();
         let request = api.clone();
         let execute = api.clone();
@@ -85,7 +108,30 @@ impl Api {
         }
         let window = web_sys::window().ok_or_else(|| error("no window"))?;
         js_sys::Reflect::set(&window, &"solidcraft".into(), &object)?;
+        // Adds `link`, `unlink` and `linked`; the functions above stay.
+        let linked = api.clone();
+        let methods = Methods { screenshot: Some("ui.screenshot"), ..Methods::NONE };
+        let page = PageApi::new("solidcraft", methods, Rc::new(move |method, params| linked.linked_request(&method, params)));
+        Rc::new(page.with_timeout(LINKED_TIMEOUT_MS)).install()?;
         Ok(api)
+    }
+
+    /// A linked server's request, answered with the control channel's whole reply.
+    fn linked_request(&self, method: &str, params: Value) -> page::ReplyFuture {
+        if method == "tab.take_file" {
+            return Box::pin(std::future::ready(json!({"ok": true, "result": take_file(&params)})));
+        }
+        let (request, reply) = ControlRequest::new(method, params);
+        // A request that can't be sent is dropped, which its reply says.
+        let _ = self.sender.send(request);
+        self.linked.set(self.linked.get() + 1);
+        self.ctx.request_repaint();
+        let linked = Rc::clone(&self.linked);
+        Box::pin(async move {
+            let reply = page::reply(reply).await;
+            linked.set(linked.get() - 1);
+            reply
+        })
     }
 
     fn request(&self, method: &str, params: Result<Value, String>) -> js_sys::Promise {
@@ -135,7 +181,7 @@ impl Api {
                 }
             }
         }
-        if !self.pending.borrow().is_empty() {
+        if !self.pending.borrow().is_empty() || self.linked.get() > 0 {
             self.ctx.request_repaint_after(Duration::from_millis(16));
         }
     }

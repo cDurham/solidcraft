@@ -34,6 +34,10 @@ image = { workspace = true }
 # A temporary folder per test, removed when the test ends, a failure included.
 tempfile = { workspace = true }
 
+# A SolidCraft browser tab as the app the server drives (`backend/tab.rs`).
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+craft-tab-link = { workspace = true }
+
 [target.'cfg(not(target_arch = "wasm32"))'.dev-dependencies]
 wat = { workspace = true }
 
